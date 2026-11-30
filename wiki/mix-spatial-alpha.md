@@ -218,7 +218,7 @@ sudo systemctl start display-manager.service
 python3 install-mix.py restore --backup ./mix-device-backup
 ```
 
-输入 `RESTORE` 后，工具核对设备身份、槽位、备份长度和 SHA-256，再写回并校验该槽位的原 recovery。旧版安装器创建的备份只适用于 B 槽。恢复不会删除 osstore 中的 Alpha 根镜像，里面仍有账户、文档及本机标定，请按个人数据管理。遇到断线或读回失败，应留在 Android，重新连接原设备并用同一份备份执行恢复。不要使用其他头显的 recovery 备份。根文件系统镜像只作为文件放入 osstore，切勿用 `dd` 写到 UFS 整盘、userdata、boot 或 recovery 分区。
+输入 `RESTORE` 后，工具核对设备身份、槽位、备份长度和 SHA-256，再写回并校验该槽位的原 recovery。旧版安装器创建的备份只适用于 B 槽。恢复不会删除 osstore 中的 Alpha 根镜像，里面仍有账户、文档及本机标定，请按个人数据管理。原厂 Android 启动时 USB 可能短暂断开。安装器会等待系统启动完成；还原写入后若连接中断，它会等待原设备重新连接，再读回当前槽的 recovery。若仍提示还原未完成，请留在 Android，保留同一份备份，重新连接后再次执行上面的命令。不要使用其他头显的 recovery 备份。根文件系统镜像只作为文件放入 osstore，切勿用 `dd` 写到 UFS 整盘、userdata、boot 或 recovery 分区。
 
 ## 验证范围
 
