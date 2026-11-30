@@ -19,7 +19,21 @@ adb install -r openkylin.apk
 
 安装器将原 recovery 保存到电脑的 `vr700-device-backup` 目录。请保管此目录。输入 `INSTALL` 后设置本机账号 `xr` 的密码。安装器先读回系统镜像，从本机原厂 Android 导入四摄像头标定和 SEE 传感器注册表，最后写入并完整读回 `recovery_b`。
 
-在 Android 中打开 **openKylin**，授予 root 权限并确认重启，或运行 `adb reboot recovery`。进入空间桌面后，唤醒左右手柄，将灯环朝向摄像头。分别移动两只手柄，用射线指向界面项并扣扳机。镜像使用 VR700 原厂系统应用中的左右手柄模型。手势使用单独提供的模型资源，按现有 XR 手势资产导入流程安装到 `/var/lib/xr-hand-tracking/vr700/quest` 后重启即可启用。
+在 Android 中打开 **openKylin**，授予 root 权限并确认重启，或运行 `adb reboot recovery`。进入空间桌面后，唤醒左右手柄，将灯环朝向摄像头。分别移动两只手柄，用射线指向界面项并扣扳机。镜像使用 VR700 原厂系统应用中的左右手柄模型。
+
+## 可选手势资源
+
+持有 R3.2 的可选手势资源包时，在头显的 openKylin 系统中安装，并将 VR700 手势配置指向包内资源。已有手工导入的同名目录时保留原目录。
+
+```sh
+sudo apt install ./xr-hand-assets-quest_1.0_arm64.deb
+sudo mkdir -p /var/lib/xr-hand-tracking/vr700
+if ! test -e /var/lib/xr-hand-tracking/vr700/quest && ! test -L /var/lib/xr-hand-tracking/vr700/quest; then
+    sudo ln -s /usr/lib/xr-hand-assets-quest /var/lib/xr-hand-tracking/vr700/quest
+fi
+```
+
+保存工作后正常重启，从 Android 重新进入 openKylin，在系统输入设置中启用手势。
 
 ## 返回与还原
 
