@@ -46,3 +46,12 @@ The [workspace agent rules](workspace-AGENTS.md#publish-completed-changes-to-git
 Build outputs belong in a separate directory. The old `build/openkylin-xr-repos` entry is only a compatibility link to the same maintained workspace. It is not an alternative source selection.
 
 Start a fresh build with `xr-build-components build --profile vr-hands --output NEW_DIRECTORY`. Explicit toolchain, SDK, OEM caches and private calibration/weight imports remain separate inputs. Build receipts identify exact source commits and package hashes. Package construction and image composition do not establish physical acceptance or fix the hand detector1042 fault.
+
+Bulk working outputs and shared input caches belong on a designated data volume.
+Configure the machine-local storage policy before building; the component, base,
+and image builders enforce free-space budgets and monitor running commands.
+Keep the current comparison outputs, then reclaim registered intermediates after
+validation with `xr-build-components cleanup`. It previews by default and requires
+`--apply` for removal; `.xr-keep` pins an output. Sources, packages, manifests,
+images and hardware evidence remain outside automatic reclamation. See the
+[storage policy and cleanup commands](https://github.com/bitsk/xr-image-tools/blob/main/docs/storage.md).
