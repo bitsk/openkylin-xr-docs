@@ -142,12 +142,13 @@ adb install -r openkylin.apk
 
 安装器从这台头显导入原厂标定。进入 XR 时，系统把标定与 A081 双目相机的工作模式合成透视配置。可在系统界面打开透视；若该机缺少受支持的相机标定，系统会说明原因，仍可使用普通空间桌面。可在 USB 串口查看 `journalctl -b -u mix-alpha-calibration.service`。
 
-手势默认关闭。拥有相应的 MGV30MG 私有模型包时，在自己的头显上运行以下命令，重启返回 Android 后再次选择「进入 openKylin」，在系统输入设置中打开手势。最后一条命令会重启头显，请先保存打开的文档。
+裸手识别默认关闭。R3.2 已内置手势服务和 DSP 后端。若已取得单独提供的私有模型包，把 DEB 复制到头显，在 openKylin 终端进入文件所在目录，运行：
 
 ```sh
-sudo xr-hand-import-assets --from-bundle /你的模型目录
-sudo systemctl reboot
+sudo apt install ./xr-hand-assets-quest_1.0_arm64.deb
 ```
+
+保存工作后重启，从 Android 选择「进入 openKylin」，在系统输入设置中打开手势。若以前手工导入过模型，系统继续使用原目录。要卸载可选包，先在输入设置中关闭手势，运行 `sudo apt remove xr-hand-assets-quest`。下次启动时会重新检测可用模型。
 
 ## 空间会话与诊断
 
