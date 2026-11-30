@@ -13,13 +13,14 @@ permalink: /wiki/mix-spatial-alpha/
 | 本地 IMG 的 SHA-256 前八位 | 适用步骤 |
 | --- | --- |
 | 主镜像 `b0efe26d`、recovery `8605b996` | 官网首版。已安装的用户走下方“原地修复官网首版”，无需重传 24 GiB 系统盘。只有首版下载包、尚未安装的用户，使用首版配套的更新文档脚本包完成安装，然后从 Android 执行修复，再首次启动。 |
-| 主镜像 `ae296671`、recovery `a29af040` | R2 修订版。新安装直接使用 R2 文档脚本包和双镜像包，跳到“安装条件”。 |
+| 主镜像 `ae296671`、recovery `a29af040` | R2 修订版。实机测试发现原版安装器可能在 Android 上退出，首次进入 XR 时也可能黑屏。已安装用户请参考下方故障说明。 |
+| 主镜像 `d64be488`、recovery `a29af040` | R3 维护版。已在一台 A081 从独立安装冷启动进入 XR 桌面。首次安装使用对应的 R3 文档脚本包。 |
 
 以上前缀方便识别，下载时请验证配套清单里的完整摘要。首版会用开发头显的 XML 摘要拒绝另一台 MIX 的原厂标定。R2 读取当前头显的标定和传感器注册表；两台头显使用同一份公共 IMG。USB 序列号也在各自机器上生成。安装器用设备身份和当前槽位防止跨机、跨槽误写。
 
-## 原地修复官网首版
+## 已安装首版或 R2 的原地修复
 
-1. 在原 Android 槽开启 USB 调试和 Magisk root。从 Linux 电脑解压本次更新的文档脚本包，保留里面的 `mix-alpha-repair.tar`、`mix-alpha-repair.service` 和 `mix-alpha-repair.json`。先对文档包运行配套的 `sha256sum -c`。只修复已安装的系统时不用下载主 IMG。建议备份已有个人文档，保管当初的 recovery 备份。
+1. 在原 Android 槽开启 USB 调试和 Magisk root。R3 文档脚本包内的 `repair` 适用于已安装的官网首版和 R2；它会更新运行时与传感器配置。若只有旧文档包，里面的修复内容以该包版本为准。从 Linux 电脑解压文档脚本包，保留里面的 `mix-alpha-repair.tar`、`mix-alpha-repair.service` 和 `mix-alpha-repair.json`。先对文档包运行配套的 `sha256sum -c`。只修复已安装的系统时不用下载主 IMG。建议备份已有个人文档，保管当初的 recovery 备份。
 2. 在解压目录运行下面两条命令。看到正确的设备和槽位后按提示输入 `REPAIR`。工具从本机 Android 补齐标定、注册表和传感器配置，把更新放入现有可写根盘。已有账户、应用、文档和控制器配置保留。即使旧系统无法登录或 Windows 没有 COM 口，也能从 Android ADB 发起。
 
 ```sh
@@ -41,7 +42,7 @@ dpkg-query -W xr-head-tracking xr-session-manager
 sudo journalctl -b -u mix-alpha-repair.service --no-pager
 ```
 
-此次修复同步更新会话实际调用的追踪程序和插件，修正传感器资料属主，等待加速度计与陀螺仪注册，并支持旧安装使用的带 `rounds=` 的 SHA-512 密码格式。继续使用自己的标定和密码；旧系统已保存的个人数据无需恢复成出厂镜像的摘要。
+R3 修复包会更新 Gamescope 的 Vulkan 搜索路径与配套的原厂控制器 SDK、ARM 运行库和 DSP 库。它也更新会话实际调用的追踪程序和插件，修正传感器资料属主，等待加速度计与陀螺仪注册，并支持旧安装使用的带 `rounds=` 的 SHA-512 密码格式。继续使用自己的标定和密码；旧系统已保存的个人数据无需恢复成出厂镜像的摘要。
 
 ## 安装条件
 
@@ -118,15 +119,15 @@ resize.f2fs -s -t "$FS_SECTORS" "$CLONE_UD"
 
 缩容成功且新的文件系统与保留尾部均落在新末端以内后，才在维护环境用 `parted "$DISK" unit s resizepart "$UDNUM" "${UDEND}s"` 调整**原 userdata 条目**的末端。`UDNUM` 是本机条目号，`UDEND` 是已经预演通过的绝对结束扇区。保留原起点、类型、GUID、属性与 A/B 设置，复核主备 GPT。随后按“有连续未分配区域”创建 osstore。单独缩短 GPT 会截断文件系统。维护时若没有可还原的块备份或适合本机的缩容条件，请先取得这些条件再继续。[GNU Parted 的 resizepart 说明](https://www.gnu.org/software/parted/manual/html_node/resizepart.html)
 
-完成后回到**原 Android 槽**，确认用户数据可读、USB 调试和 root 可用，再运行 `python3 install-mix.py check`。只有它识别出 ext4 osstore 和足够可用空间后，才继续安装。
+完成后回到**原 Android 槽**，确认用户数据可读、USB 调试和 root 可用，再运行 `python3 install-mix.py check`。只有新安装识别出 ext4 osstore 和足够可用空间后，才继续安装。
 
 ## 下载和解压
 
-可以先用体积较小的文档脚本包检查头显。以下命令以 R2 为例。使用官网首版双镜像包时，将命令中的 `-r2` 去掉，并下载首版配套的更新文档脚本包。请把文档脚本包和对应的 `.sha256` 放进同一空目录，在 Linux 终端运行以下命令。
+可以先用体积较小的文档脚本包检查头显。以下命令以 R3 为例。若要安装 R2，将文件名中的 `-r3` 改为 `-r2`；若要安装官网首版，去掉该后缀。新安装时，使用与双镜像包对应的文档脚本包和校验清单。下载过旧版脚本的用户可以单独换用 R3 包中的 `install-mix.py`，保留所装版本的 `SHA256SUMS`。电脑另需约 25 GiB 空间解压两份 IMG。请把文档脚本包和对应的 `.sha256` 放进同一空目录，在 Linux 终端运行以下命令。
 
 ```sh
-sha256sum -c openKylin-3.0-Spatial-Alpha-MIX-r2-docs-scripts.tar.xz.sha256
-tar -xJf openKylin-3.0-Spatial-Alpha-MIX-r2-docs-scripts.tar.xz
+sha256sum -c openKylin-3.0-Spatial-Alpha-MIX-r3-docs-scripts.tar.xz.sha256
+tar -xJf openKylin-3.0-Spatial-Alpha-MIX-r3-docs-scripts.tar.xz
 adb devices -l
 python3 install-mix.py check
 ```
@@ -134,8 +135,8 @@ python3 install-mix.py check
 确认输出显示预期的 A/B 槽位、对应的 recovery 和可用空间后，把配套镜像包下载到这个目录，再执行以下命令。
 
 ```sh
-sha256sum -c openKylin-3.0-Spatial-Alpha-MIX-r2.tar.xz.sha256
-tar -xJf openKylin-3.0-Spatial-Alpha-MIX-r2.tar.xz
+sha256sum -c openKylin-3.0-Spatial-Alpha-MIX-r3.tar.xz.sha256
+tar -xJf openKylin-3.0-Spatial-Alpha-MIX-r3.tar.xz
 sha256sum -c SHA256SUMS
 ```
 
@@ -154,7 +155,7 @@ python3 install-mix.py install --backup ./mix-device-backup
 
 先核对型号、剩余空间和备份。依提示输入 `INSTALL`，为本机的 `mix` 用户设置密码。安装器先传输完整根镜像并在头显读回 SHA-256，然后才更新刚才确认的 recovery 分区并读回全分区。传输 24 GiB 和两次校验可能耗时较长。安装器在头显内复制该机的原厂标定、传感器注册表，以及原厂提供的注册表版本、索引和传感器配置。请保管 `mix-device-backup/`。
 
-看到“系统和 recovery 均已读回校验”后，先留在 Android。在电脑的文档脚本包解压目录运行以下命令，为头显安装「进入 openKylin」。官网首版和 R2 共用同一个 APK。若连接了多台设备，请用 `adb -s <ADB序列号> install -r openkylin.apk` 指定头显。
+看到“系统和 recovery 均已读回校验”后，先留在 Android。在电脑的文档脚本包解压目录运行以下命令，为头显安装「进入 openKylin」。各版本使用同一份签名 APK。若连接了多台设备，请用 `adb -s <ADB序列号> install -r openkylin.apk` 指定头显。
 
 ```sh
 adb install -r openkylin.apk
@@ -163,6 +164,12 @@ adb install -r openkylin.apk
 在奇遇 Home 的应用列表打开 **进入 openKylin**，首次打开时在 Magisk 中授予此应用 root 权限。用手柄点 **重启进入 openKylin**，再点 **确认重启进入 openKylin**。以后可直接使用这个图标。它与电脑执行 `adb reboot recovery` 进入同一个当前槽位的 recovery。若已恢复原厂 recovery，图标也会进入原厂 recovery。
 
 启动程序按 GPT 分区名找到 `osstore`，挂载 `/systems/openkylin-alpha/rootfs.img`。首次开机会应用安装时设置的密码和该头显的原厂标定。默认目标 `mix-alpha-xr.target` 等待头显面板和 DSP 就绪，然后通过 `xr-session` 启动追踪、合成器和空间桌面。会话持续运行，到用户退出或关机为止。
+
+## 安装器在 Android 上退出或进入 XR 后黑屏
+
+- 若 `check` 或 `install` 显示 `FORTIFY`、`Aborted` 或返回码 134，先使用与镜像配套的新版安装器。旧版把整段命令放进 Android 的命令行，原厂 shell 的长度限制会在读取标定和刷写前触发。新版通过标准输入传入脚本。保留当前 Android 槽和已有备份。
+- 若串口已经出现 `mix-openkylin login`，但头显黑屏，先看 `journalctl -b -u qiyu-openkylin-xr.service` 与 `journalctl -b -k`。若 Gamescope 报 `vkCreateInstance failed (-7)`，说明它没有加载系统 Vulkan 驱动。日志中的 OpenVR 121 单独出现时不足以判定这个故障。
+- 若追踪没有就绪，同时内核报告 CDSP watchdog 或 FastRPC 异常，保留这次启动的日志，经 Android 使用对应版本的修复包，或按下文恢复本槽的原 recovery。外部开发机的标定、序列号和已使用的根盘都不应复制到自己的头显。
 
 ## 空间会话与诊断
 
@@ -205,7 +212,7 @@ sudo systemctl start display-manager.service
 
 从 openKylin 执行 `sudo systemctl reboot` 正常重启，通常返回原 Android 槽位。要再次进入 openKylin，在 Android 打开「进入 openKylin」并确认重启，也可以从电脑执行 `adb reboot recovery`。
 
-要恢复安装前的 recovery，先回到创建备份时的同一台头显、同一 Android 槽位，连接 USB，保留本版安装器、校验清单和原备份。
+要恢复安装前的 recovery，先回到创建备份时的同一台头显、同一 Android 槽位，连接 USB，使用新版安装器和完整的原备份目录（含 `device.json`）。新版安装器可依据本次安装记录还原，无需重新下载两份 IMG。
 
 ```sh
 python3 install-mix.py restore --backup ./mix-device-backup
@@ -215,4 +222,8 @@ python3 install-mix.py restore --backup ./mix-device-backup
 
 ## 验证范围
 
-所有内置运行时均来自锁定输入。ARM64 QEMU 用发布版 ramdisk 启动了完整根镜像。虚拟机确认默认 XR 服务自动运行、普通桌面未启动，服务在发现缺少真实头显标定时输出诊断。账户登录、sudo 和关机卸载通过。R2 已用 ARM64 QEMU 从 osstore 内的可写根盘启动，首版根盘的写时复制副本也已通过首次开机修复，保留了原有用户文件，并验证了会话实际调用的追踪程序。本批次尚待 MIX 真机验证冷启动后的双眼有效帧、头部和手柄跟踪、退出和返回 Android。反馈请附型号、镜像摘要和脱敏日志，妥善保管原厂标定及本机备份。
+R3 从官网首版和锁定输入在两个空目录独立重建。两份 IMG 以及两个独立生成的镜像 XZ 包分别逐字节一致。安装包仅包含主系统和 recovery。文档、安装器、离线修复和 Android 入口 APK 在配套包中。
+
+一台 A081 在原厂 Android B 槽通过正式安装器写入并完整读回两份 IMG，随后从 osstore 内独立根盘冷启动。串口可登录并使用 sudo，本机标定导入成功，加速度计和陀螺仪注册成功。开机约 131 秒首次取得带相机数据的头姿包，质量为 1.0；XR Shell、Dock 与系统界面进入运行状态。SteamVR 在约 3.5 秒内提交并呈现了 250 帧，DSI 面板的扫描计数实测为 72 Hz。首次启动可等待约三分钟，再查看串口日志。
+
+ARM64 虚拟机也验证了新装登录、sudo、安全卸载，以及在首版副本上原地修复并保留用户文件。A/B 两槽的安装与恢复逻辑经过测试，本轮实机使用 B 槽。其他头显个体、实际佩戴时的双眼观感、双手柄运动和点击，以及 Windows 真机 COM 口仍待验证。反馈请附型号、镜像版本和脱敏日志，原厂标定与本机备份请自行保管。
