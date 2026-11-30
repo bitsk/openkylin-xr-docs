@@ -15,13 +15,14 @@ permalink: /wiki/mix-spatial-alpha/
 | 主镜像 `b0efe26d`、recovery `8605b996` | 官网首版。已安装的用户走下方“原地更新”，无需重传 24 GiB 系统盘。只有首版下载包、尚未安装的用户，使用首版配套的更新文档脚本包完成安装，然后从 Android 执行修复，再首次启动。 |
 | 主镜像 `ae296671`、recovery `a29af040` | R2 修订版。实机测试发现原版安装器可能在 Android 上退出，首次进入 XR 时也可能黑屏。已安装用户请参考下方故障说明。 |
 | 主镜像 `d64be488`、recovery `a29af040` | R3 维护版。已在一台 A081 从独立安装冷启动进入 XR 桌面。首次安装使用对应的 R3 文档脚本包。 |
-| 主镜像 `e3d6afc5`、recovery `6302faf5` | R3.1 开发机对齐版。新安装使用 R3.1 双镜像和文档脚本包；已安装用户可用下方原地更新。 |
+| 主镜像 `e3d6afc5`、recovery `6302faf5` | R3.1 开发机对齐版。本版默认只有实体手柄时，长按 Home 无法归中。已安装的用户可使用 R3.2 文档脚本包原地修复。 |
+| 主镜像 `3c055cf9`、recovery `6302faf5` | R3.2 手柄修订版。新装使用 R3.2 双镜像和同版文档脚本包。 |
 
 以上前缀方便识别，下载时请验证配套清单里的完整摘要。首版会用开发头显的 XML 摘要拒绝另一台 MIX 的原厂标定。R2 读取当前头显的标定和传感器注册表；两台头显使用同一份公共 IMG。USB 序列号也在各自机器上生成。安装器用设备身份和当前槽位防止跨机、跨槽误写。
 
-## 已安装首版、R2 或 R3 的原地更新
+## 已安装首版、R2、R3 或 R3.1 的原地更新
 
-1. 在原 Android 槽开启 USB 调试和 Magisk root。R3.1 文档脚本包内的 `repair` 适用于已安装的官网首版、R2 和 R3。它会更新 Linux 内的软件包和本机配置。若只有旧文档包，里面的修复内容以该包版本为准。从 Linux 电脑解压文档脚本包，保留里面的 `mix-alpha-repair.tar`、`mix-alpha-repair.service` 和 `mix-alpha-repair.json`。先对文档包运行配套的 `sha256sum -c`。只修复已安装的系统时不用下载主 IMG。建议备份已有个人文档，保管当初的 recovery 备份。
+1. 在原 Android 槽开启 USB 调试和 Magisk root。R3.2 文档脚本包内的 `repair` 适用于已安装的官网首版、R2、R3 和 R3.1。它会更新 Linux 内的软件包和本机配置。若只有旧文档包，里面的修复内容以该包版本为准。从 Linux 电脑解压文档脚本包，保留里面的 `mix-alpha-repair.tar`、`mix-alpha-repair.service` 和 `mix-alpha-repair.json`。先对文档包运行配套的 `sha256sum -c`。只修复已安装的系统时不用下载主 IMG。建议备份已有个人文档，保管当初的 recovery 备份。
 2. 在解压目录运行下面两条命令。看到正确的设备和槽位后按提示输入 `REPAIR`。工具从本机 Android 补齐标定、注册表和传感器配置，把更新放入现有可写根盘。已有账户、应用、文档和控制器配置保留。即使旧系统无法登录或 Windows 没有 COM 口，也能从 Android ADB 发起。
 
 ```sh
@@ -29,18 +30,18 @@ python3 install-mix.py check
 python3 install-mix.py repair
 ```
 
-3. 要启用 R3.1 的充电温控内核，还需从 **R3.1 双镜像包** 解出 recovery 文件。将镜像包放在安装器旁，执行下面的命令。使用安装这台头显时保存的原 recovery 备份，按提示输入 `UPDATE`。系统盘中的文档和账号会保留。旧版未记录槽位的备份只适用于 B 槽。
+3. 已装 R3.1 的头显沿用同一 recovery，完成第 2 步后直接转第 4 步。更早版本要启用新版充电温控内核，请从 **R3.2 双镜像包** 解出 recovery 文件。将镜像包放在安装器旁，执行下面的命令。使用安装这台头显时保存的原 recovery 备份，按提示输入 `UPDATE`。系统盘中的文档和账号会保留。旧版未记录槽位的备份只适用于 B 槽。
 
 ```sh
-tar -xJf openKylin-3.0-Spatial-Alpha-MIX-r3.1.tar.xz openKylin-3.0-Spatial-Alpha-MIX-recovery.img
+tar -xJf openKylin-3.0-Spatial-Alpha-MIX-r3.2.tar.xz openKylin-3.0-Spatial-Alpha-MIX-recovery.img
 python3 install-mix.py update-recovery --backup ./mix-device-backup
 ```
 
-4. 通过下文的 Android 应用「进入 openKylin」或执行 `adb reboot recovery`，等待第一次启动安装离线软件包。登录 openKylin 后运行以下命令。应看到 `Result=success`、`xr-head-tracking 0.1.31` 和 `xr-session-manager 0.3.33`（使用 R3.1 文档脚本包时）。若更新中断，查看服务日志；下次启动会再次处理尚未完成的更新。
+4. 通过下文的 Android 应用「进入 openKylin」或执行 `adb reboot recovery`，等待第一次启动安装离线软件包。登录 openKylin 后运行以下命令。应看到 `Result=success`、`xr-head-tracking 0.1.31`、`xr-session-manager 0.3.33` 和 `xr-monado-steamvr-driver 25.0.0+xr33`（使用 R3.2 文档脚本包时）。若更新中断，查看服务日志；下次启动会再次处理尚未完成的更新。
 
 ```sh
 systemctl show -p Result mix-alpha-repair.service
-dpkg-query -W xr-head-tracking xr-session-manager
+dpkg-query -W xr-head-tracking xr-session-manager xr-monado-steamvr-driver
 sudo journalctl -b -u mix-alpha-repair.service --no-pager
 ```
 
@@ -125,11 +126,11 @@ resize.f2fs -s -t "$FS_SECTORS" "$CLONE_UD"
 
 ## 下载和解压
 
-可以先用体积较小的文档脚本包检查头显。以下命令以 R3.1 为例。安装 R3 或 R2 时，使用对应的 `-r3` 或 `-r2` 后缀。官网首版的文件名没有该后缀。新安装时，使用与双镜像包对应的文档脚本包和校验清单。下载过旧版脚本的用户可以单独换用 R3.1 包中的 `install-mix.py`，保留所装版本的 `SHA256SUMS`。电脑另需约 25 GiB 空间解压两份 IMG。请把文档脚本包和对应的 `.sha256` 放进同一空目录，在 Linux 终端运行以下命令。
+可以先用体积较小的文档脚本包检查头显。以下命令以 R3.2 为例。安装旧版时，请将后缀改为下载包的实际版本，例如 `-r3.1`。官网首版的文件名没有该后缀。新安装时，使用与双镜像包对应的文档脚本包和校验清单。下载过旧版脚本的用户可以单独换用 R3.1 包中的 `install-mix.py`，保留所装版本的 `SHA256SUMS`。电脑另需约 25 GiB 空间解压两份 IMG。请把文档脚本包和对应的 `.sha256` 放进同一空目录，在 Linux 终端运行以下命令。
 
 ```sh
-sha256sum -c openKylin-3.0-Spatial-Alpha-MIX-r3.1-docs-scripts.tar.xz.sha256
-tar -xJf openKylin-3.0-Spatial-Alpha-MIX-r3.1-docs-scripts.tar.xz
+sha256sum -c openKylin-3.0-Spatial-Alpha-MIX-r3.2-docs-scripts.tar.xz.sha256
+tar -xJf openKylin-3.0-Spatial-Alpha-MIX-r3.2-docs-scripts.tar.xz
 adb devices -l
 python3 install-mix.py check
 ```
@@ -137,8 +138,8 @@ python3 install-mix.py check
 确认输出显示预期的 A/B 槽位、对应的 recovery 和可用空间后，把配套镜像包下载到这个目录，再执行以下命令。
 
 ```sh
-sha256sum -c openKylin-3.0-Spatial-Alpha-MIX-r3.1.tar.xz.sha256
-tar -xJf openKylin-3.0-Spatial-Alpha-MIX-r3.1.tar.xz
+sha256sum -c openKylin-3.0-Spatial-Alpha-MIX-r3.2.tar.xz.sha256
+tar -xJf openKylin-3.0-Spatial-Alpha-MIX-r3.2.tar.xz
 sha256sum -c SHA256SUMS
 ```
 
@@ -176,6 +177,8 @@ adb install -r openkylin.apk
 ## 空间文件、透视和可选手势
 
 R3.1 会等到第一帧有效头姿，再将桌面放在初始视线附近。Dock 文件入口打开空间文件管理器，视频入口优先打开空间影院。左右手柄的模型和锚点已随镜像安装。初次进入 XR 时，实体手柄可用于操作桌面。
+
+**重新居中**　唤醒手柄，面向希望作为正前方的方向，先松开 Home，再按住约一秒。Dock 应回到面前，地板高度保持原值。左右手柄均可触发。松开后可以再次归中，无需启用手势追踪。
 
 安装器从这台头显导入原厂标定。进入 XR 时，系统把标定与 A081 双目相机的工作模式合成透视配置。可在系统界面打开透视；若该机缺少受支持的相机标定，系统会说明原因，仍可使用普通空间桌面。可在 USB 串口查看 `journalctl -b -u mix-alpha-calibration.service`。
 
@@ -237,7 +240,7 @@ python3 install-mix.py restore --backup ./mix-device-backup
 
 ## 验证范围
 
-R3.1 在两个空目录独立构建。主 IMG、recovery、离线修复内容与双镜像 XZ 分别逐字节一致。解压读回验证了 XZ 中只有两份 IMG。ARM64 虚拟机使用发布根盘和发布启动内存盘，验证了登录、sudo、正常关机卸载，以及用合成标定生成双目透视配置。官网首版和 R3 的系统盘副本均通过 R3.1 原地修复，原有测试文件保留。模拟 Android A、B 槽分别通过安装、升级、恢复和写入中断重试。R3.1 的真实头显冷启动、双眼画面及手柄操作仍待实机验证。
+R3.1 在两个空目录独立构建。主 IMG、recovery、离线修复内容与双镜像 XZ 分别逐字节一致。解压读回验证了 XZ 中只有两份 IMG。ARM64 虚拟机使用发布根盘和发布启动内存盘，验证了登录、sudo、正常关机卸载，以及用合成标定生成双目透视配置。官网首版和 R3 的系统盘副本均通过 R3.1 原地修复，原有测试文件保留。模拟 Android A、B 槽分别通过安装、升级、恢复和写入中断重试。一台 A081 已从正式安装器写入的独立 R3.1 根盘冷启动，双眼面板输出为 72 Hz，左右手柄均收到姿态和普通按键。该次测试发现关闭裸手追踪时 Home 没有传到桌面。装入 R3.2 配套驱动后，重启 XR 已确认桌面恢复，运行时持续发布左右手柄的 Home 状态。
 
 上一版 R3 从官网首版和锁定输入在两个空目录独立重建。两份 IMG 以及两个独立生成的镜像 XZ 包分别逐字节一致。安装包仅包含主系统和 recovery。文档、安装器、离线修复和 Android 入口 APK 在配套包中。
 
